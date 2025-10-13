@@ -1,0 +1,21 @@
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+<hibernate-configuration>
+    <session-factory>
+        <!-- 1. Настройки подключения к PostgreSQL -->
+        <property name="hibernate.connection.driver_class">org.postgresql.Driver</property>
+        <property name="hibernate.connection.url">jdbc:postgresql://localhost:5432/Auto</property>
+        <property name="hibernate.connection.username">postgres</property>
+        <property name="hibernate.connection.password">ololopnmbzas32</property>
+
+        <!-- 2. Диалект для PostgreSQL -->
+        <property name="hibernate.dialect">org.hibernate.dialect.PostgreSQL95Dialect</property>
+
+        <!-- 3. Опциональные настройки -->
+        <property name="hibernate.show_sql">true</property>  <!-- Показывать SQL в логах -->
+        <property name="hibernate.format_sql">true</property> <!-- Форматировать SQL -->
+        <property name="hibernate.hbm2ddl.auto">update</property> <!-- Автообновление схемы БД -->
+    </session-factory>
+</hibernate-configuration>

@@ -1,0 +1,29 @@
+package org.example.taskmanager1.MVC.Model.TaskModel.Core.Tasks;
+
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+
+public class WorkTask extends Task{
+    public WorkTask(int id, String name, LocalDate dateOfExecute, LocalTime timeOfExecute, String comment) {
+        super(id, name,dateOfExecute, timeOfExecute, comment);
+        color = "Blue";
+    }
+
+    @Override
+    public String toString() {
+        return "Рабочая задача" + super.toString();
+    }
+
+    @Override
+    public List<String> getInfo() {
+        List<String> info = super.getInfo();
+        info.add("Рабочая задача");
+        info.add(color);
+        return info;
+    }
+}

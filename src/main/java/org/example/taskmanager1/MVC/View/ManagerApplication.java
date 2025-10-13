@@ -2,22 +2,91 @@ package org.example.taskmanager1.MVC.View;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-
+import org.example.taskmanager1.MVC.Controller.CreateTaskController;
+import org.example.taskmanager1.MVC.Controller.ManagerController;
+import org.example.taskmanager1.MVC.Controller.TaskViewController;
 import java.io.IOException;
+import java.util.Objects;
 
 public class ManagerApplication extends Application {
+
+    private Stage stage;
+    private StackPane rootContainer;
+    private FXMLLoader fxmlLoader;
+    private Parent firstPage;
+    private ManagerController controller;
+    TaskViewController taskViewController;
+
+
+    public ManagerController getManagerController(){
+
+        return controller;
+    }
+
+    public TaskViewController getTaskViewController(){
+
+        return taskViewController;
+    }
+
     @Override
     public void start(Stage stage) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(ManagerApplication.class.getResource("hello-view.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 320, 240);
-        stage.setTitle("Hello!");
+        this.stage = stage;
+        rootContainer = new StackPane();
+        firstPage();
+        Scene scene = new Scene(rootContainer, 1200, 675);
+        stage.setTitle("Task Manager!");
+        stage.getIcons().add(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/taskManagerIcon.png"))));
         stage.setScene(scene);
         stage.show();
     }
 
-//    public static void main(String[] args) {
-//        launch();
-//    }
+    public void pageCreate() throws IOException {
+        try {
+            FXMLLoader loader = new FXMLLoader(ManagerApplication.class.getResource("CreateTask.fxml"));
+            Parent parent = loader.load();
+            CreateTaskController createController = loader.getController();
+            createController.setApplication(this);
+            rootContainer.getChildren().setAll(parent);
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void firstPage() {
+        if(fxmlLoader==null || firstPage == null){
+            try {
+                fxmlLoader = new FXMLLoader(ManagerApplication.class.getResource("calendarView.fxml"));
+                firstPage = fxmlLoader.load();
+                controller = fxmlLoader.getController();
+                controller.setApplication(this);
+                controller.setTaskViewController(taskViewController);
+                rootContainer.getChildren().setAll(firstPage);
+
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        } else {
+            rootContainer.getChildren().setAll(firstPage);
+        }
+    }
+
+    public void taskView(String name, String type, String date, String time, String comment, String completed){
+            try {
+                FXMLLoader viewLoader = new FXMLLoader(ManagerApplication.class.getResource("taskView.fxml"));
+                Parent taskView = viewLoader.load();
+                taskViewController = viewLoader.getController();
+                taskViewController.setApplication(this);
+                taskViewController.fiilThePage(name, type, date, time, comment, completed);
+                rootContainer.getChildren().setAll(taskView);
+
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+    }
 }
