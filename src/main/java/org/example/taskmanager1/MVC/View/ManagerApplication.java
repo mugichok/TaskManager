@@ -4,13 +4,16 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.CheckBox;
 import javafx.scene.image.Image;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import org.example.taskmanager1.MVC.Controller.CreateTaskController;
+import org.example.taskmanager1.MVC.Controller.EditController;
 import org.example.taskmanager1.MVC.Controller.ManagerController;
 import org.example.taskmanager1.MVC.Controller.TaskViewController;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.Objects;
 
 public class ManagerApplication extends Application {
@@ -20,7 +23,8 @@ public class ManagerApplication extends Application {
     private FXMLLoader fxmlLoader;
     private Parent firstPage;
     private ManagerController controller;
-    TaskViewController taskViewController;
+    private TaskViewController taskViewController;
+    private EditController editController;
 
 
     public ManagerController getManagerController(){
@@ -76,17 +80,34 @@ public class ManagerApplication extends Application {
         }
     }
 
-    public void taskView(String name, String type, String date, String time, String comment, String completed){
+    public void taskView(String name, String type, LocalDate dateOfTask, String time, String comment, String completed, int id, CheckBox box){
             try {
                 FXMLLoader viewLoader = new FXMLLoader(ManagerApplication.class.getResource("taskView.fxml"));
                 Parent taskView = viewLoader.load();
                 taskViewController = viewLoader.getController();
                 taskViewController.setApplication(this);
-                taskViewController.fiilThePage(name, type, date, time, comment, completed);
+                taskViewController.setCheckBox(box);
+                taskViewController.fiilThePage(name, type, dateOfTask, time, comment, completed, id);
                 rootContainer.getChildren().setAll(taskView);
 
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
+    }
+
+    public void editView(LocalDate oldDate, int id, CheckBox box){
+        try {
+            FXMLLoader editLoader = new FXMLLoader(ManagerApplication.class.getResource("taskEdit.fxml"));
+            Parent editView = editLoader.load();
+            editController = editLoader.getController();
+            editController.setApplication(this);
+            editController.setId(id);
+            editController.setCheckBox(box);
+            editController.setOldDate(oldDate);
+            rootContainer.getChildren().setAll(editView);
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

@@ -1,5 +1,7 @@
 package org.example.taskmanager1.MVC.Controller;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -9,12 +11,14 @@ import javafx.geometry.Pos;
 import javafx.geometry.VPos;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import org.example.taskmanager1.MVC.Model.CalendarModel.CalendarService;
@@ -25,15 +29,13 @@ import java.io.IOException;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public class ManagerController implements Initializable {
-    public AnchorPane ancorPane;
-    public VBox vbox;
-    public StackPane parentStack;
-    public Button adtask2;
-    private Label label1;
+    public Button applyFilter;
+    public ChoiceBox<String> filter;
+    @FXML
+    private AnchorPane ancorPane;
     @FXML
     private GridPane CalendarGrid;
     private TaskService service ;
@@ -42,6 +44,8 @@ public class ManagerController implements Initializable {
     private Map<String, VBox> mapGrid;
     private ManagerApplication application;
     private Map<CheckBox, List<String>> tasksInfo;
+    private String filterValue;
+    private List<List<DayOfMonth>> gridDate;
     TaskViewController taskViewController;
 
 
@@ -58,6 +62,7 @@ public class ManagerController implements Initializable {
         mapGrid = new HashMap<>();
         calendarService = new CalendarService();
         application = new ManagerApplication();
+        fillChoiseBox();
         fillTheGrid();
     }
 
@@ -78,13 +83,8 @@ public class ManagerController implements Initializable {
         return service;
     }
 
-    private void updateInfo(){
-        label1.setText(service.toString());
-    }
-
     private void fillTheGrid(){
-
-        List<List<DayOfMonth>> gridDate = calendarService.fillTheArr();
+        gridDate = calendarService.fillTheArr();
         List<String> dates = new ArrayList<>();
         int x = 0;
         Label label;
@@ -100,102 +100,161 @@ public class ManagerController implements Initializable {
             for(int j = 1; j < 8; j++){
                 vbox = new VBox();
                 label = new Label(dates.get(x));
-                label.setPadding(new Insets(1,5,1,1));
+                label.setPadding(new Insets(1,1,1,1));
+                Font myFont = new Font("Arial", 11);
+                label.setFont(myFont);
                 mapGrid.put(dates.get(x), vbox);
-                CalendarGrid.add(label, j,i);
-                CalendarGrid.add(vbox, j,i);
-                GridPane.setHalignment(label, HPos.RIGHT);    // Горизонтальное
-                GridPane.setValignment(label, VPos.TOP);
                 x++;
+                CalendarGrid.add(label, j,i);
+                GridPane.setHalignment(label, HPos.RIGHT);
+                GridPane.setValignment(label, VPos.TOP);
+                CalendarGrid.add(vbox, j,i);
+                fillTheCell(gridDate.get(i-1).get(j-1).getDate());
             }
         }
     }
 
-    public void addTask(String type, String name, LocalDate dateOfExecute, LocalTime timeOfExecute, String comment){
-        DateTimeFormatter minutesFormatter = DateTimeFormatter.ofPattern("HH:mm");
-        service.createTask(type, name, dateOfExecute, timeOfExecute, comment);
-        String date = String.format(dateOfExecute.getDayOfMonth() + "." + dateOfExecute.getMonthValue());
+    public void fillTheCell(LocalDate dateOfTask){
+        String date = String.format(dateOfTask.getDayOfMonth()+"."+dateOfTask.getMonthValue());
         VBox vbox = mapGrid.get(date);
+        vbox.getChildren().clear();
+        CheckBox box;
+        if(!service.getInfo(dateOfTask).isEmpty()) {
+            for (List<String> list : service.getInfo(dateOfTask)) {
+                box = createCheckBox(dateOfTask, list.get(2), list.get(6));
+                vbox.getChildren().add(box);
+            }
+        }
+    }
 
-        // Всегда очищаем и пересоздаем ВСЕ CheckBox для этой даты
+    public void fillTheCellCompleted(LocalDate dateOfTask, boolean bool){
+        String date = String.format(dateOfTask.getDayOfMonth()+"."+dateOfTask.getMonthValue());
+        VBox vbox = mapGrid.get(date);
         vbox.getChildren().clear();
 
-        // Создаем CheckBox для КАЖДОЙ задачи на эту дату
-        for (List<String> taskInfo : service.getInfo(dateOfExecute)) {
-            LocalDate taskDate = LocalDate.of(2025,
-                    Integer.parseInt(taskInfo.get(1).split("\\.")[0]),
-                    Integer.parseInt(taskInfo.get(1).split("\\.")[1]));
-
-            CheckBox box = createCheckBox(taskDate, taskInfo.get(2), taskInfo.get(6), taskInfo.get(3));
-            vbox.getChildren().add(box);
-        }
-    }
-
-    public CheckBox createCheckBox(LocalDate date, String time, String type, String completed){
-        // Сразу создаем CheckBox с нужными параметрами
-        CheckBox box = new CheckBox(time + " " + type);
-
-        // Находим информацию для ЭТОГО конкретного CheckBox
-        List<String> taskInfo = findTaskInfo(date, time, type);
-
-        if (taskInfo != null) {
-            // Настройка внешнего вида
-            boolean isCompleted = service.isCompleted(Integer.parseInt(taskInfo.get(5)));
-            box.setSelected(isCompleted);
-
-            Font sitkaFont = Font.font("Sitka Banner", FontWeight.NORMAL, 8);
-            box.setFont(sitkaFont);
-            box.setPrefWidth(130);
-            box.setPrefHeight(5);
-            box.setMaxHeight(5);
-            box.setMaxWidth(130);
-            box.setStyle("-fx-text-fill: blue;");
-            box.setAlignment(Pos.TOP_LEFT);
-            box.setPadding(new Insets(4, 1, 1, 1));
-
-            // Создаем копию списка для этого конкретного CheckBox
-            List<String> infoCopy = new ArrayList<>(taskInfo);
-
-            // Обработчик событий
-            box.setOnMouseClicked(event -> {
-                if (event.getButton() == MouseButton.SECONDARY) {
-                    try {
-                        application.taskView(infoCopy.get(0), infoCopy.get(6), infoCopy.get(1),
-                                infoCopy.get(2), infoCopy.get(4), infoCopy.get(3));
-                        application.getTaskViewController().setController(this);
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
+        CheckBox box;
+        if(!service.getInfo(dateOfTask).isEmpty()) {
+            for (List<String> list : service.getInfo(dateOfTask)) {
+                if(service.isCompleted(Integer.parseInt(list.get(5))) && bool) {
+                    box = createCheckBox(dateOfTask, list.get(2), list.get(6));
+                    vbox.getChildren().add(box);
+                } else if(!service.isCompleted(Integer.parseInt(list.get(5))) && !bool){
+                    box = createCheckBox(dateOfTask, list.get(2), list.get(6));
+                    vbox.getChildren().add(box);
                 }
-                if (event.getButton() == MouseButton.PRIMARY) {
-                    service.setCompleted(Integer.parseInt(infoCopy.get(5)));
-                    // Обновляем статус в интерфейсе
-                    box.setSelected(true);
-                }
-            });
-
-            // Сохраняем связь
-            tasksInfo.put(box, infoCopy);
-        }
-
-        return box;
-    }
-
-    // Вспомогательный метод для поиска информации о задаче
-    private List<String> findTaskInfo(LocalDate date, String time, String type) {
-        for (List<String> list : service.getInfo(date)) {
-            if (list.get(2).equals(time) && list.get(6).equals(type)) {
-                return list;
             }
         }
-        return null;
+    }
+
+    public void fillTheType(LocalDate dateOfTask, String type){
+        String date = String.format(dateOfTask.getDayOfMonth()+"."+dateOfTask.getMonthValue());
+        VBox vbox = mapGrid.get(date);
+        if(!vbox.getChildren().isEmpty()) {
+            vbox.getChildren().clear();
+        }
+        CheckBox box;
+        if(!service.getInfo(dateOfTask).isEmpty()) {
+            for (List<String> list : service.getInfo(dateOfTask)) {
+                if(list.get(6).equals(type)) {
+                    box = createCheckBox(dateOfTask, list.get(2), list.get(6));
+                    vbox.getChildren().add(box);
+                }
+            }
+        }
+    }
+
+
+    public void addTask(String type, String name, LocalDate dateOfExecute, LocalTime timeOfExecute, String comment){
+        service.createTask(type, name, dateOfExecute, timeOfExecute, comment);
+        fillTheCell(dateOfExecute);
+    }
+
+    public CheckBox createCheckBox(LocalDate date, String time, String type){
+        CheckBox box = new CheckBox(time + " " + type);
+        for(List<String> list : service.getInfo(date)){
+            if(list.get(2).equals(time) && list.get(6).equals(type)){
+                box = new CheckBox(list.get(2)+ " " +list.get(6));
+                box.setSelected(service.isCompleted(Integer.parseInt(list.get(5))));
+                Font checkBoxFont = Font.font("Sitka Banner", FontWeight.NORMAL, 8);
+                box.setFont(checkBoxFont);
+                box.setPrefWidth(130);
+                box.setPrefHeight(5);
+                box.setMaxHeight(5);
+                box.setMaxWidth(130);
+                box.setTextFill(Color.web(list.get(7)));
+                box.setAlignment(Pos.TOP_LEFT);
+                box.setPadding(new Insets(2, 1, 1, 1));
+                box.setOnMouseClicked(event  -> {
+                    List<String> info;
+                    if (event.getButton() == MouseButton.SECONDARY) {
+                        try {
+                            System.out.println(tasksInfo.get((CheckBox) event.getSource()));
+                            info = tasksInfo.get((CheckBox) event.getSource());
+                            application.taskView(info.get(0),info.get(6), date, info.get(2),info.get(4),info.get(3), Integer.parseInt(info.get(5)), (CheckBox) event.getSource());
+                            application.getTaskViewController().setController(this);
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+                    if (event.getButton() == MouseButton.PRIMARY) {
+                        info = tasksInfo.get((CheckBox) event.getSource());
+                        info.set(3,"Выполнена");
+                        service.setCompleted(Integer.parseInt(info.get(5)));
+                    }
+                });
+                createCouple(box, list);
+            }
+        }
+        return box;
     }
 
     public void createCouple(CheckBox box, List<String> list){
         tasksInfo.put(box, list);
     }
 
-    @FXML
-    public void adtask2(ActionEvent actionEvent) throws IOException {
+    public boolean deleteTask(int id, LocalDate dateOfTask){
+        if(service.deleteTask(id)) {
+            fillTheCell(dateOfTask);
+            return true;
+        } else{
+            return false;
+        }
+    }
+
+    public boolean editTask(LocalDate oldDate, int id, String newName, LocalDate newDate, LocalTime newTime, String newComment, CheckBox box){
+        service.editTask(id, newName, newDate, newTime, newComment);
+        fillTheCell(oldDate);
+        fillTheCell(newDate);
+        return false;
+    }
+
+    public void fillChoiseBox(){
+
+        ObservableList<String> options = FXCollections.observableArrayList(
+                "Без фильтра", "Выполненные", "Невыполненные", "Рабочая задача", "Отдых", "Звонок", "Обед", "Встреча"
+        );
+        filter.getItems().addAll(options);
+        filter.setValue("выберите тип");
+        filter.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldValue, newValue) -> {
+                    filterValue = newValue;
+                }
+        );
+    }
+
+    public void applyFilter(ActionEvent actionEvent) {
+        for(int i = 1; i < 6; i++){
+            for(int j = 1; j < 8; j++){
+                if(filterValue == null || filterValue.equals("Без фильтра")){
+                    fillTheCell(gridDate.get(i-1).get(j-1).getDate());
+                } else if(filterValue.equals("Выполненные")){
+                    fillTheCellCompleted(gridDate.get(i-1).get(j-1).getDate(), true);
+                } else if (filterValue.equals("Невыполненные")) {
+                    fillTheCellCompleted(gridDate.get(i-1).get(j-1).getDate(), false);
+                } else {
+                    fillTheType(gridDate.get(i-1).get(j-1).getDate(), filterValue);
+                }
+            }
+        }
     }
 }

@@ -1,18 +1,20 @@
 package org.example.taskmanager1.MVC.Model.TaskModel.Core.Tasks;
 
-
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-
+import javax.persistence.DiscriminatorValue;
+import javax.persistence.Entity;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+@Entity
+@DiscriminatorValue("LUNCH")
 public class Lunch extends Task{
     public Lunch(int id, String name, LocalDate dateOfExecute, LocalTime timeOfExecute, String comment) {
         super(id, name,dateOfExecute, timeOfExecute, comment);
         color = "Yellow";
     }
+
+    protected Lunch(){}
 
     @Override
     public String toString() {

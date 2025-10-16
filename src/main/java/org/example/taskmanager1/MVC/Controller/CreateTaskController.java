@@ -67,7 +67,6 @@ public class CreateTaskController implements Initializable {
     }
 
     public LocalTime getLocalTime(){
-        LocalTime localDateTime;
         String time = "";
         for(int i = 0; i < timeOfTask.getParagraphs().size(); i++){
             time += timeOfTask.getParagraphs().get(i);
@@ -91,5 +90,6 @@ public class CreateTaskController implements Initializable {
     }
 
     public void cancelClick(ActionEvent actionEvent) {
+        application.firstPage();
     }
 }

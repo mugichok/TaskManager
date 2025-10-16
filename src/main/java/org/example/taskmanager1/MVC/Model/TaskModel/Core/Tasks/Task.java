@@ -1,21 +1,44 @@
 package org.example.taskmanager1.MVC.Model.TaskModel.Core.Tasks;
 
+import javax.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+
+@Entity
+@Table(name = "tasks")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "task_type",                    // Название столбца-дискриминатора
+        discriminatorType = DiscriminatorType.STRING)
 public abstract class Task {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     protected int id;
 
+    @Column(name = "name", nullable = false, length = 500)
     protected String name;
+
+    @Column(name = "color", length = 50)
     protected String color;
+
+    @Column(name = "comment", length = 1000)
     protected String comment;
+
+    @Column(name = "date_of_execute", nullable = false)
     protected LocalDate dateOfExecute;
+
+    @Column(name = "time_of_execute", nullable = false)
     protected LocalTime timeOfExecute;
+
+    @Column(name = "completed", nullable = false)
     protected boolean completed;
+
+    protected Task(){}
 
     public Task(int id, String name, LocalDate dateOfExecute, LocalTime timeOfExecute, String comment){
         this.id = id;

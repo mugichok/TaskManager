@@ -16,6 +16,7 @@ public class TaskService {
     private List<List<String>> info;
 
     public TaskService(){
+
         taskBoard = new TaskBoard();
     }
 
@@ -46,7 +47,7 @@ public class TaskService {
     }
 
     public List<List<String>> getInfo(LocalDate date){
-        return info;
+        return info = taskBoard.getInfo(date);
     }
 
     public void setCompleted(int id){
@@ -58,7 +59,13 @@ public class TaskService {
         return taskBoard.isCompleted(id);
     }
 
+    public boolean deleteTask(int id){
+        return taskBoard.deleteTask(id);
+    }
 
+    public void editTask(int id, String newName, LocalDate newDate, LocalTime newTime, String newComment){
+        taskBoard.editTask(id, newName, newDate, newTime, newComment);
+    }
 
     @Override
     public String toString() {
