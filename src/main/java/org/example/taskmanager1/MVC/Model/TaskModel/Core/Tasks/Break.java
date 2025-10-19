@@ -19,7 +19,7 @@ public class Break extends Task{
 
     @Override
     public String toString() {
-        return "Перерыв" + super.toString();
+        return "Отдых" + super.toString();
     }
 
     @Override

@@ -17,7 +17,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 public class ManagerApplication extends Application {
-
     private Stage stage;
     private StackPane rootContainer;
     private FXMLLoader fxmlLoader;
@@ -26,14 +25,11 @@ public class ManagerApplication extends Application {
     private TaskViewController taskViewController;
     private EditController editController;
 
-
     public ManagerController getManagerController(){
-
         return controller;
     }
 
     public TaskViewController getTaskViewController(){
-
         return taskViewController;
     }
 
@@ -89,7 +85,6 @@ public class ManagerApplication extends Application {
                 taskViewController.setCheckBox(box);
                 taskViewController.fiilThePage(name, type, dateOfTask, time, comment, completed, id);
                 rootContainer.getChildren().setAll(taskView);
-
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }

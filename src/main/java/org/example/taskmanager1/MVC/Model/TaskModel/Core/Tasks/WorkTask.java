@@ -11,7 +11,7 @@ import java.util.List;
 public class WorkTask extends Task{
     public WorkTask(int id, String name, LocalDate dateOfExecute, LocalTime timeOfExecute, String comment) {
         super(id, name,dateOfExecute, timeOfExecute, comment);
-        color = "Blue";
+        color = "Orange";
     }
 
     protected WorkTask(){}

@@ -131,6 +131,6 @@ public abstract class Task {
 
     @Override
     public String toString() {
-        return String.format("Название: %s, время выполнения: %s, Выполнена: %s", name, timeOfExecute.toString(), completed);
+        return String.format("Название: %s, время выполнения: %s, Выполнена: %s, id: %d", name, timeOfExecute.toString(), completed, id);
     }
 }

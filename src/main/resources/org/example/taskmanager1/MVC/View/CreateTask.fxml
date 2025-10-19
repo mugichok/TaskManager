@@ -11,7 +11,7 @@
 
 <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="675.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.taskmanager1.MVC.Controller.CreateTaskController">
    <children>
-      <AnchorPane prefHeight="710.0" prefWidth="1200.0" style="-fx-background-color: #fffdd0;" VBox.vgrow="ALWAYS">
+      <AnchorPane prefHeight="710.0" prefWidth="1200.0" style="-fx-background-color: #fffdd0;" VBox.vgrow="ALWAYS" fx:id="anchorPane">
          <children>
             <Label alignment="TOP_LEFT" contentDisplay="RIGHT" layoutX="460.0" layoutY="34.0" prefHeight="27.0" prefWidth="354.0" text="ДОБАВЛЕНИЕ ЗАДАЧИ" textFill="#4b3804">
                <font>

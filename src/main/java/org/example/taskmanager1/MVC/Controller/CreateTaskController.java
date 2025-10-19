@@ -5,7 +5,10 @@ import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.layout.AnchorPane;
 import org.example.taskmanager1.MVC.View.ManagerApplication;
 import java.net.URL;
 import java.time.LocalDate;
@@ -15,6 +18,7 @@ import java.util.ResourceBundle;
 public class CreateTaskController implements Initializable {
     public LocalDate date;
     public DatePicker datePicker;
+    public AnchorPane anchorPane;
     @FXML
     private TextArea nameOfTask;
     private Button addTaskButton;
@@ -72,7 +76,12 @@ public class CreateTaskController implements Initializable {
             time += timeOfTask.getParagraphs().get(i);
         }
         String[] timeArr = time.split(":");
-        return LocalTime.of(Integer.parseInt(timeArr[0]), Integer.parseInt(timeArr[1]));
+        try {
+            return LocalTime.of(Integer.parseInt(timeArr[0]), Integer.parseInt(timeArr[1]));
+        } catch (NumberFormatException e){
+            e.printStackTrace();
+            return null;
+        }
     }
 
     public String getCommentOfTask(){
@@ -85,8 +94,15 @@ public class CreateTaskController implements Initializable {
 
     @FXML
     public void addTaskClick(ActionEvent actionEvent) {
-        application.getManagerController().addTask(type, getNameOfTask(), date, getLocalTime(), getCommentOfTask());
-        application.firstPage();
+        if(getLocalTime() != null) {
+            application.getManagerController().addTask(type, getNameOfTask(), date, getLocalTime(), getCommentOfTask());
+            application.firstPage();
+        } else {
+            Label label = new Label("Вы ввели не существующйю дату!");
+            label.setAlignment(Pos.BOTTOM_CENTER);
+            label.setPadding(new Insets(0,0,50,0));
+            anchorPane.getChildren().add(label);
+        }
     }
 
     public void cancelClick(ActionEvent actionEvent) {

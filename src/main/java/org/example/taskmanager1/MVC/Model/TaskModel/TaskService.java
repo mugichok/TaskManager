@@ -3,6 +3,7 @@ package org.example.taskmanager1.MVC.Model.TaskModel;
 import org.example.taskmanager1.MVC.Model.TaskModel.Core.Factory.TaskFactory;
 import org.example.taskmanager1.MVC.Model.TaskModel.Core.Factory.TaskType;
 import org.example.taskmanager1.MVC.Model.TaskModel.Core.TaskBoard;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -10,13 +11,10 @@ import java.util.List;
 public class TaskService {
 
     private int id;
-
     private TaskBoard taskBoard;
-
     private List<List<String>> info;
 
-    public TaskService(){
-
+    public TaskService() {
         taskBoard = new TaskBoard();
     }
 

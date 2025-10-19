@@ -104,12 +104,13 @@ public class ManagerController implements Initializable {
                 Font myFont = new Font("Arial", 11);
                 label.setFont(myFont);
                 mapGrid.put(dates.get(x), vbox);
-                x++;
                 CalendarGrid.add(label, j,i);
                 GridPane.setHalignment(label, HPos.RIGHT);
                 GridPane.setValignment(label, VPos.TOP);
                 CalendarGrid.add(vbox, j,i);
                 fillTheCell(gridDate.get(i-1).get(j-1).getDate());
+
+                x++;
             }
         }
     }
@@ -149,9 +150,6 @@ public class ManagerController implements Initializable {
     public void fillTheType(LocalDate dateOfTask, String type){
         String date = String.format(dateOfTask.getDayOfMonth()+"."+dateOfTask.getMonthValue());
         VBox vbox = mapGrid.get(date);
-        if(!vbox.getChildren().isEmpty()) {
-            vbox.getChildren().clear();
-        }
         CheckBox box;
         if(!service.getInfo(dateOfTask).isEmpty()) {
             for (List<String> list : service.getInfo(dateOfTask)) {

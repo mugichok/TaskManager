@@ -11,14 +11,14 @@ import java.util.List;
 public class Lunch extends Task{
     public Lunch(int id, String name, LocalDate dateOfExecute, LocalTime timeOfExecute, String comment) {
         super(id, name,dateOfExecute, timeOfExecute, comment);
-        color = "Yellow";
+        color = "Violet";
     }
 
     protected Lunch(){}
 
     @Override
     public String toString() {
-        return "ОБед" + super.toString();
+        return "Обед" + super.toString();
     }
 
     @Override

@@ -2,26 +2,40 @@ package org.example.taskmanager1.MVC.Model.TaskModel.Core;
 
 import org.example.taskmanager1.MVC.Model.TaskModel.BD.TaskDao;
 import org.example.taskmanager1.MVC.Model.TaskModel.Core.Tasks.Task;
+import org.example.taskmanager1.MVC.Model.TaskModel.TaskService;
+
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
+import java.util.logging.FileHandler;
+import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
 
 public class TaskBoard {
 
     private TreeSet<Task> taskBoard;
     private TaskDao dao;
+    public TreeSet<Task> tasks;
 
     public TaskBoard(){
 
         dao = new TaskDao();
-        List<Task> tasks = dao.getAllTasks();
-        taskBoard = new TreeSet<>((o1, o2) -> o1.getTimeOfExecute().compareTo(o2.getTimeOfExecute()));
-
-        if(!tasks.isEmpty()) {
-            taskBoard.addAll(tasks);
-        }
+        List<Task> daotasks = dao.getAllTasks();
+        taskBoard = new TreeSet<>((o1, o2) -> {
+            int timeCompare = o1.getTimeOfExecute().compareTo(o2.getTimeOfExecute());
+            if (timeCompare == 0) {
+                int dateCompare = o1.getDateOfExecute().compareTo(o2.getDateOfExecute());
+                if(dateCompare == 0){
+                    return Integer.compare(o1.getId(), o2.getId());
+                }
+                return dateCompare;
+            }
+            return timeCompare;
+        });
+        taskBoard.addAll(daotasks);
     }
 
     public boolean addTask(Task task){
@@ -64,6 +78,10 @@ public class TaskBoard {
         }
         return false;
     }
+
+//    public List<Task> getTasks(){
+//        return tasks;
+//    }
 
     public boolean editName(int id, String newName){
         for(Task t : taskBoard){
@@ -131,6 +149,11 @@ public class TaskBoard {
             sb.append(t.toString() + "\n");
         }
         return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        TaskBoard board= new TaskBoard();
+        System.out.println(board.taskBoard);
     }
 }
 
